@@ -6,6 +6,7 @@ stacks, hardware abstractions and common logic that do not depend on a measureme
 | Crate | Purpose | Status |
 |---|---|---|
 | [`analyzer-modbus`](crates/analyzer-modbus) | Modbus slave core: PDU, RTU (RS-485) and TCP transports | extracted from SPOTSULF |
+| [`analyzer-hal`](crates/analyzer-hal) | Hardware abstraction: ADS1115, MCP4728, HD44780/PCF8574 drivers on `embedded-hal` 1.0, virtual devices for tests | extracted from SPOTSULF |
 
 See [docs/README.md](docs/README.md) for the design manual and the [roadmap](docs/roadmap.md).
 

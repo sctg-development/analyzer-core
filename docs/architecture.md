@@ -6,7 +6,8 @@
 analyzer-core/
 ├── Cargo.toml                 workspace
 └── crates/
-    └── analyzer-modbus/       Modbus slave core
+    ├── analyzer-modbus/       Modbus slave core
+    └── analyzer-hal/          hardware abstraction (I2C drivers, display, keypad traits)
 ```
 
 ## Design rules

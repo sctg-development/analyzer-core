@@ -1,0 +1,24 @@
+[package]
+name = "analyzer-hal"
+description = "Hardware abstraction layer (ADS1115, MCP4728, HD44780/PCF8574) shared by the SCTG gas analyzers"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license-file = "../../LICENSE.md"
+repository.workspace = true
+
+[features]
+default = []
+# Virtual I2C devices for tests (display, DAC, ADC).
+testing = []
+# Serialize / deserialize configuration types (e.g. the ADS1115 gain).
+serde = ["dep:serde"]
+
+[dependencies]
+embedded-hal = "1"
+thiserror = "2"
+serde = { version = "1", features = ["derive"], optional = true }
+
+[dev-dependencies]
+# The crate's own tests use its virtual devices.
+analyzer-hal = { path = ".", features = ["testing"] }
