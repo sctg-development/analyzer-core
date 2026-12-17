@@ -12,7 +12,7 @@ See [docs/README.md](docs/README.md) for the design manual and the [roadmap](doc
 
 ## Principles
 
-* **No product knowledge.** A crate here never mentions NOVASULF, photoacoustics or a
+* **No product knowledge.** A crate here never mentions spotsulf, photoacoustics or a
   register map: products plug their own data in through traits.
 * **Developed to SIL expectations.** Line coverage is gated at 80 % in CI
   (`cargo llvm-cov --fail-under-lines 80`) and reported to Codecov. Negative paths
