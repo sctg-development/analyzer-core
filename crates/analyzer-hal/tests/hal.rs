@@ -396,3 +396,48 @@ fn keypads_and_relays() {
     );
     assert!(NoRelays.set_relay(1, true).is_ok());
 }
+
+// ------------------------------------------------------------------------------- bus
+
+#[test]
+fn register_helpers_round_trip_on_any_bus() {
+    use analyzer_hal::bus::{read_register, write_register};
+    let source: PinVoltage = Box::new(|_| 0.0);
+    let mut dev = FakeAds1115::new(0x48, source);
+    // The config register stores what is written (OS = 0: no conversion started); reading it
+    // always reports "conversion done" (OS = 1).
+    write_register(&mut dev, 0x48, ads1115::REG_CONFIG, &[0x12, 0x34]).unwrap();
+    assert_eq!(
+        read_register(&mut dev, 0x48, ads1115::REG_CONFIG, 2).unwrap(),
+        [0x92, 0x34]
+    );
+    assert_eq!(
+        read_register(&mut dev, 0x48, ads1115::REG_CONFIG, 0).unwrap(),
+        Vec::<u8>::new()
+    );
+}
+
+#[test]
+fn register_helpers_report_missing_devices_and_bus_failures() {
+    use analyzer_hal::bus::{device_present, read_register, write_register};
+    let source: PinVoltage = Box::new(|_| 0.0);
+    let dev = FakeAds1115::new(0x48, source);
+    let fail = dev.fail.clone();
+    let mut dev = dev;
+    assert!(device_present(&mut dev, 0x48));
+    assert!(
+        !device_present(&mut dev, 0x49),
+        "no acknowledge at another address"
+    );
+    assert!(matches!(
+        read_register(&mut dev, 0x49, 0, 2),
+        Err(HalError::I2c(_))
+    ));
+    assert!(matches!(
+        write_register(&mut dev, 0x49, 0, &[1]),
+        Err(HalError::I2c(_))
+    ));
+    *fail.lock().unwrap() = true;
+    assert!(!device_present(&mut dev, 0x48), "a failing bus looks empty");
+    assert!(read_register(&mut dev, 0x48, 0, 2).is_err());
+}

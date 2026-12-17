@@ -1,0 +1,4 @@
+# Files that must not live in git, backed up (encrypted) by _sensitive_datas/store_sensitive_datas.
+# When CRYPTOKEN is rotated, keep the previous value in .env as CRYPTOKEN_YYYYMMDD so that
+# older archives from the git history stay readable.
+.env

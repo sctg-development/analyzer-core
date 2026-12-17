@@ -13,11 +13,16 @@ default = []
 testing = []
 # Serialize / deserialize configuration types (e.g. the ADS1115 gain).
 serde = ["dep:serde"]
+# Linux I2C character device (/dev/i2c-N) as an `embedded_hal::i2c::I2c`. Linux only.
+linux-i2c = ["dep:linux-embedded-hal"]
 
 [dependencies]
 embedded-hal = "1"
 thiserror = "2"
 serde = { version = "1", features = ["derive"], optional = true }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+linux-embedded-hal = { version = "0.4", default-features = false, features = ["i2c"], optional = true }
 
 [dev-dependencies]
 # The crate's own tests use its virtual devices.

@@ -25,13 +25,19 @@ analyzer-core/
 
 ## Using a crate from a product
 
-The intended mechanism is a git submodule of this repository in each product (the same way
-`_sensitive_datas` is used), with a path dependency:
+The repository is public, so a product depends on a crate through a git dependency pinned to
+an exact revision (never a branch), which makes builds reproducible and lets CI fetch it
+without extra steps:
 
 ```toml
-analyzer-modbus = { path = "analyzer-core/crates/analyzer-modbus" }
+analyzer-modbus = { git = "https://github.com/sctg-development/analyzer-core", rev = "<commit>" }
+analyzer-hal    = { git = "https://github.com/sctg-development/analyzer-core", rev = "<commit>", features = ["serde"] }
 ```
 
-Both products then pin an exact version of the common code. The repository must be readable
-by the products' CI; `rust-photoacoustic` is public, so this repository has to be public too
-before that product can depend on it.
+To work on a crate and a product together, point the dependency at a local checkout with a
+`[patch]` section in the product (not committed):
+
+```toml
+[patch."https://github.com/sctg-development/analyzer-core"]
+analyzer-hal = { path = "../analyzer-core/crates/analyzer-hal" }
+```

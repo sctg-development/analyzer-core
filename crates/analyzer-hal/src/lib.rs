@@ -7,12 +7,17 @@
 //!
 //! * [`ads1115`]: 16-bit I2C ADC with divider compensation and oversampling;
 //! * [`mcp4728`]: quad 12-bit I2C DAC driving 4-20 mA / 0-10 V outputs;
+//! * [`bus`]: register-level helpers (read / write a register, probe an address) on any I2C bus;
+//! * [`linux`] (feature `linux-i2c`, Linux only): the `/dev/i2c-N` character device;
 //! * [`lcd`]: HD44780 20x4 character display behind a PCF8574 I2C backpack;
 //! * [`testing`] (feature `testing`): virtual I2C devices, to test drivers and applications
 //!   without hardware.
 
 pub mod ads1115;
+pub mod bus;
 pub mod lcd;
+#[cfg(all(feature = "linux-i2c", target_os = "linux"))]
+pub mod linux;
 pub mod mcp4728;
 #[cfg(any(test, feature = "testing"))]
 pub mod testing;
