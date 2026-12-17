@@ -1,0 +1,10 @@
+# analyzer-core design manual
+
+| Document | Content |
+|---|---|
+| [architecture.md](architecture.md) | Workspace layout, design rules, how products depend on the crates |
+| [modbus.md](modbus.md) | `analyzer-modbus`: layers, the `DataModel` contract, RTU framing, TCP, testing |
+| [roadmap.md](roadmap.md) | Crates to extract next, with the source code they come from |
+
+Update the relevant document in the same commit as any change to a crate's architecture,
+public interface or behaviour.

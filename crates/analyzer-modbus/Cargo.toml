@@ -1,0 +1,11 @@
+[package]
+name = "analyzer-modbus"
+description = "Transport-independent Modbus slave core (PDU, RTU/RS-485, TCP) shared by the SCTG gas analyzers"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license-file = "../../LICENSE.md"
+repository.workspace = true
+
+[dependencies]
+log = { workspace = true }

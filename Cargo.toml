@@ -1,0 +1,12 @@
+[workspace]
+resolver = "3"
+members = ["crates/analyzer-modbus"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+authors = ["Ronan Le Meillat"]
+repository = "https://github.com/sctg-development/analyzer-core"
+
+[workspace.dependencies]
+log = "0.4"

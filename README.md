@@ -1,0 +1,34 @@
+# analyzer-core
+
+Building blocks shared by the SCTG gas analyzers (`rust-photoacoustic`, SPOTSULF): protocol
+stacks, hardware abstractions and common logic that do not depend on a measurement principle.
+
+| Crate | Purpose | Status |
+|---|---|---|
+| [`analyzer-modbus`](crates/analyzer-modbus) | Modbus slave core: PDU, RTU (RS-485) and TCP transports | extracted from SPOTSULF |
+
+See [docs/README.md](docs/README.md) for the design manual and the [roadmap](docs/roadmap.md).
+
+## Principles
+
+* **No product knowledge.** A crate here never mentions NOVASULF, photoacoustics or a
+  register map: products plug their own data in through traits.
+* **Developed to SIL expectations.** Line coverage is gated at 80 % in CI
+  (`cargo llvm-cov --fail-under-lines 80`) and reported to Codecov. Negative paths
+  (malformed input, hardware failures) are tested as much as the nominal ones.
+* **Small and synchronous by default.** Plain threads, no async runtime, so the crates fit a
+  small embedded Linux target. Async applications call them from a blocking task.
+
+## Development
+
+```sh
+cargo test                       # all tests
+cargo llvm-cov --summary-only    # coverage (needs: cargo install cargo-llvm-cov)
+cargo clippy --all-targets -- -D warnings
+```
+
+## Licence
+
+SCTG Development Non-Commercial License v1.0 (copyleft, see [LICENSE.md](LICENSE.md)): the
+same licence as `rust-photoacoustic`. Any distributed modification must be shared under the
+same terms.

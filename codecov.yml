@@ -1,0 +1,9 @@
+# Same policy as the analyzers: 80 % line coverage (SIL).
+coverage:
+  status:
+    project:
+      default:
+        target: 80%
+    patch:
+      default:
+        target: 80%

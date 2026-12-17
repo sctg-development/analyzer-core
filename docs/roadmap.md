@@ -1,0 +1,20 @@
+# Roadmap
+
+Order of extraction, by value and risk. "From" is the code to move.
+
+| # | Crate | From | Gain |
+|---|---|---|---|
+| 1 | `analyzer-modbus` | SPOTSULF `src/modbus/{pdu,rtu,tcp}.rs` | **done**: RTU/RS-485 and a tested core for rust-photoacoustic |
+| 2 | `analyzer-hal` | SPOTSULF `src/hal/{ads1115,mcp4728,lcd}.rs` on `embedded-hal` 1.0 | replaces the async `I2CBusDriver` of rust-photoacoustic; the CP2112 driver becomes an `embedded_hal::i2c::I2c` implementation |
+| 3 | `analyzer-outputs` | SPOTSULF `src/outputs.rs` | 4-20 mA / 0-10 V scaling, NAMUR NE43, fault values, two-point calibration: rust-photoacoustic has no analog output |
+| 4 | `analyzer-alarms` | SPOTSULF `src/alarms.rs` | one alarm model (levels, pre-alarms, fail-safe relays) instead of scattered thresholds |
+| 5 | `analyzer-config` | SPOTSULF `src/config.rs`, `settings.rs`, `storage.rs` | atomic writes, duplicate-GPIO rejection, one format (TOML) |
+| 6 | `analyzer-sim` | SPOTSULF `src/sim`, rust-photoacoustic `simulated_photoacoustic.rs` | shared scenario machinery |
+
+## Known constraints
+
+* Publication: the repository must be public for rust-photoacoustic to depend on it, so the
+  extracted code becomes public before SPOTSULF itself is open-sourced. Only generic,
+  product-independent code is moved.
+* The native I2C driver of rust-photoacoustic is a stub; step 2 is the natural place to
+  provide a real one.
