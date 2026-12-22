@@ -1,0 +1,19 @@
+[package]
+name = "analyzer-alarms"
+description = "Alarm logic (two-level gas alarm with hysteresis, fail-safe relays) shared by the SCTG gas analyzers"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license-file = "../../LICENSE.md"
+repository.workspace = true
+
+[features]
+default = []
+# Serialize / deserialize the settings (`Thresholds`, `HighAlarms`).
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"], optional = true }
+
+[dev-dependencies]
+serde_json = "1"
