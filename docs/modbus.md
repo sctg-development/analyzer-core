@@ -52,9 +52,10 @@ shutdown). Line coverage is above 95 %.
 
 ## Plugging a product in
 
-* **SPOTSULF**: `ControllerModel` (the novasulf-ii register map) implements `DataModel`;
+* **SPOTSULF**: `ControllerModel` (the gen3 register map) implements `DataModel`;
   the RTU thread that reopens the UART when the operator changes the baud rate stays in the
   product and calls `rtu::serve` with a `reconfigure` closure.
-* **rust-photoacoustic**: today it serves Modbus TCP with `tokio-modbus` and a fixed
-  register layout. A model with separate input and holding registers can use this crate
-  from `spawn_blocking`, which adds Modbus RTU / RS-485 at no cost.
+* **rust-photoacoustic**: `PhotoacousticModbusServer` implements `DataModel` with separate
+  input and holding registers, served over TCP. The server runs on its own threads beside the
+  async application, which only sets the stop flag and joins the listener with
+  `spawn_blocking`. Modbus RTU / RS-485 can be added with the same model.
