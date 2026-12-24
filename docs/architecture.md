@@ -9,7 +9,8 @@ analyzer-core/
     ├── analyzer-modbus/       Modbus slave core
     ├── analyzer-hal/          hardware abstraction (I2C drivers, display, keypad traits)
     ├── analyzer-outputs/      analog output logic (scaling, NE43, fault, calibration)
-    └── analyzer-alarms/       alarm logic (thresholds, hysteresis, fail-safe relays)
+    ├── analyzer-alarms/       alarm logic (thresholds, hysteresis, fail-safe relays)
+    └── analyzer-panel/        front panel of the range (state, trend, web page, 20x4 display)
 ```
 
 ## Design rules

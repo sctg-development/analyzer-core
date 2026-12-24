@@ -37,6 +37,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "analyzer-panel"
+version = "0.1.0"
+dependencies = [
+ "log",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "bitflags"
 version = "1.3.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"

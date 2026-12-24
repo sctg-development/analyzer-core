@@ -9,6 +9,7 @@ stacks, hardware abstractions and common logic that do not depend on a measureme
 | [`analyzer-hal`](crates/analyzer-hal) | Hardware abstraction: ADS1115, MCP4728, HD44780/PCF8574 drivers on `embedded-hal` 1.0, virtual devices for tests | extracted from SPOTSULF |
 | [`analyzer-outputs`](crates/analyzer-outputs) | Analog outputs: 4-20 mA / 0-10 V scaling, NAMUR NE43, fault action, two-point calibration | extracted from SPOTSULF |
 | [`analyzer-alarms`](crates/analyzer-alarms) | Alarms: high / high-high with hysteresis, fail-safe relays | extracted from SPOTSULF |
+| [`analyzer-panel`](crates/analyzer-panel) | Front panel of the range: state of an instrument, trend, web page, 20x4 display | written for both products |
 
 See [docs/README.md](docs/README.md) for the design manual and the [roadmap](docs/roadmap.md).
 
