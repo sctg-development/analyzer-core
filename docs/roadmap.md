@@ -9,7 +9,8 @@ Order of extraction, by value and risk. "From" is the code to move.
 | 3 | `analyzer-outputs` | SPOTSULF `src/outputs.rs` | **done**: 4-20 mA / 0-10 V scaling, NAMUR NE43, fault values, two-point calibration: rust-photoacoustic has no analog output |
 | 4 | `analyzer-alarms` | SPOTSULF `src/alarms.rs` | **done**: levels with hysteresis and fail-safe relays; the list of alarms stays in the product. rust-photoacoustic still uses plain thresholds in its action nodes |
 | 5 | `analyzer-config` | SPOTSULF `src/config.rs`, `settings.rs`, `storage.rs` | atomic writes, duplicate-GPIO rejection, one format (TOML) |
-| 6 | `analyzer-sim` | SPOTSULF `src/sim`, rust-photoacoustic `simulated_photoacoustic.rs` | shared scenario machinery |
+| 6 | `analyzer-panel` | new code | **done**: same screen for every analyzer of the range. SPOTSULF had no web page, rust-photoacoustic no local display |
+| 7 | `analyzer-sim` | SPOTSULF `src/sim`, rust-photoacoustic `simulated_photoacoustic.rs` | shared scenario machinery |
 
 ## Known constraints
 

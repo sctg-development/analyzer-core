@@ -1,0 +1,145 @@
+/* Same appearance for the whole range. Colours only mean something abnormal: with nothing to
+   report the panel is grey, so that an alarm is seen from the other end of a control room. */
+
+:host, .page {
+  /* Surfaces and texts: greys only. */
+  --back: #e4e6e8;
+  --card: #f4f5f6;
+  --line: #b9bfc4;
+  --text: #1c2226;
+  --soft: #55606a;
+  /* The only hue of a normal panel, dull on purpose: a curve is not an alarm. */
+  --trend: #3d5a73;
+  /* Gas alarms. */
+  --high: #ffc21a;
+  --high-text: #1c2226;
+  --high-high: #c8102e;
+  --high-high-text: #ffffff;
+  /* Conditions of NE 107, with its usual colours. */
+  --failure: #c8102e;
+  --check: #e87500;
+  /* Yellow and orange take a dark letter: white would not be readable on them. */
+  --limits: #ffd400;
+  --maintenance: #0072ce;
+}
+
+/* A dark control room, or the choice of the reader. */
+@media (prefers-color-scheme: dark) {
+  :host(:not([theme="light"])), .page {
+    --back: #15191c;
+    --card: #20262b;
+    --line: #46515a;
+    --text: #e8ebed;
+    --soft: #a3adb5;
+    --trend: #8fb3d1;
+  }
+}
+
+/* The same colours, chosen by the site around: `theme="dark"`. Written twice, since a media query
+   cannot be combined with a selector. */
+:host([theme="dark"]) {
+  --back: #15191c;
+  --card: #20262b;
+  --line: #46515a;
+  --text: #e8ebed;
+  --soft: #a3adb5;
+  --trend: #8fb3d1;
+}
+
+/* The background of the page itself, visible below a short panel. */
+.page { margin: 0; background: var(--back); }
+
+:host {
+  display: block;
+  box-sizing: border-box;
+  /* Fluid margins: the same page serves a telephone and a wall screen. */
+  min-height: 100%;
+  padding: clamp(0.75rem, 2vw, 2rem);
+  background: var(--back);
+  color: var(--text);
+  font: 1rem/1.4 system-ui, sans-serif;
+}
+
+/* The styles of the site around do not enter the component, nor the ones below leave it. */
+h1, h2, p, dl, dd, ul { margin: 0; padding: 0; }
+ul { list-style: none; }
+
+/* Identity on the left, condition and time on the right; one below the other on a telephone. */
+header { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: center; margin-bottom: 1rem; }
+header > div { flex: 1 1 16rem; }
+h1 { font-size: 1.35rem; }
+.soft { color: var(--soft); font-size: 0.9rem; }
+
+/* Letter of NE 107 and its name: the colour is never the only sign. */
+.condition { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 600; }
+.letter {
+  display: inline-grid; place-items: center;
+  width: 1.6em; height: 1.6em; border-radius: 0.25rem;
+  background: var(--maintenance); color: #fff; font-weight: 700;
+}
+.failure .letter { background: var(--failure); }
+.function_check .letter { background: var(--check); color: #1c2226; }
+.out_of_specification .letter { background: var(--limits); color: #1c2226; }
+
+/* No news: whatever is on the screen may be wrong now. */
+.offline {
+  margin-bottom: 1rem; padding: 0.75rem 1rem; border-radius: 0.4rem;
+  background: var(--failure); color: #fff; font-weight: 600;
+}
+
+/* As many columns as fit, and never wider than the screen. */
+.channels { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+/* One channel. All of them have the same height, so that the values are aligned. */
+article {
+  display: flex; flex-direction: column; gap: 0.75rem;
+  padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 0.5rem; background: var(--card);
+}
+.head { display: flex; justify-content: space-between; gap: 1rem; align-items: baseline; }
+h2 { font-size: 1.15rem; }
+sub { font-size: 0.7em; }
+
+/* Read from several metres away. Digits of equal width: the value does not move when it changes. */
+.value { font-size: clamp(3rem, 9vw, 5rem); line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; }
+/* The unit must not compete with the value. */
+.value small { font-size: 0.35em; font-weight: 400; color: var(--soft); }
+
+/* The words of the alarm, under the value. */
+.alarm { padding: 0.4rem 0.75rem; border-radius: 0.3rem; font-weight: 700; }
+.alarm.high { background: var(--high); color: var(--high-text); }
+.alarm.high_high { background: var(--high-high); color: var(--high-high-text); }
+/* The frame shows from far away which channel is concerned. A shadow, because a thicker border
+   would move everything at each alarm. */
+article.high { border-color: var(--high); box-shadow: 0 0 0 3px var(--high); }
+article.high_high { border-color: var(--high-high); box-shadow: 0 0 0 3px var(--high-high); }
+
+/* Drawings take the width of the channel. `overflow` keeps the ends of the marks. */
+svg { display: block; width: 100%; overflow: visible; }
+/* Texts inside the drawings. */
+text { fill: var(--soft); font-size: 11px; }
+.scale .track { fill: var(--line); }
+.scale .fill { fill: var(--trend); }
+/* Thresholds on the scale: dark lines, since a colour would look like an active alarm. */
+.mark-high, .mark-high_high { stroke: var(--text); stroke-width: 2; }
+/* Between the mean and the maximum of each minute. */
+.trend .band { fill: var(--trend); opacity: 0.25; }
+/* The drawing is stretched to the width: without `non-scaling-stroke`, so would be its lines. */
+.trend .mean { fill: none; stroke: var(--trend); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+.trend .threshold { stroke: var(--soft); stroke-dasharray: 4 4; vector-effect: non-scaling-stroke; }
+.trend .axis { stroke: var(--line); vector-effect: non-scaling-stroke; }
+
+/* Details of the product: name on the left, value on the right. */
+dl { display: grid; grid-template-columns: auto auto; gap: 0.15rem 1rem; border-top: 1px solid var(--line); padding-top: 0.75rem; }
+dt { color: var(--soft); }
+dd { text-align: right; font-variant-numeric: tabular-nums; }
+
+/* Messages, the most serious first. */
+.messages { margin-top: 1rem; display: grid; gap: 0.5rem; }
+.messages li {
+  display: flex; gap: 0.75rem; align-items: center;
+  padding: 0.5rem 0.75rem; border: 1px solid var(--line); border-radius: 0.4rem; background: var(--card);
+}
+/* Code of the message, the one to look for in the manual. */
+code { font: 600 0.9em ui-monospace, monospace; }
+
+/* Old values are still useful, for example to know where the gas was, but must look old. */
+.stale .channels, .stale .messages, .stale header { opacity: 0.45; filter: grayscale(1); }
