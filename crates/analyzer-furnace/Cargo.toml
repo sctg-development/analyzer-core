@@ -1,0 +1,24 @@
+[package]
+name = "analyzer-furnace"
+description = "Remote control of the zirconium conversion furnace, a Modbus RTU accessory of the SCTG gas analyzers"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license-file = "../../LICENSE.md"
+repository.workspace = true
+
+[features]
+default = []
+# Serialize the state of the furnace, for the products that show it on a web page.
+serde = ["dep:serde"]
+
+[dependencies]
+# The checksum and the trait of the serial port: the furnace uses the same bus as the slaves.
+analyzer-modbus = { path = "../analyzer-modbus" }
+# The messages for the front panel, in the three languages of the range.
+analyzer-panel = { path = "../analyzer-panel" }
+log = { workspace = true }
+serde = { version = "1", features = ["derive"], optional = true }
+
+[dev-dependencies]
+serde_json = "1"
