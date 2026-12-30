@@ -14,6 +14,7 @@ screens ──submit()──► Furnace (handle) ──► Client ──frames�
 | `protocol` | registers, limits, frames, faults, exactly as the manual of the furnace gives them |
 | `client` | state machine: next message, retries, lost link, life of a command. No thread, port or clock |
 | `service` | thread that joins the client to a `SerialLink` |
+| `texts` | page and menu of the furnace: words, order, units, messages. The same on every analyzer |
 | `messages` | messages and details for `analyzer-panel`, in its three languages |
 | `simulation` | furnace in memory, for the simulated modes and the tests |
 
@@ -25,7 +26,7 @@ screens ──submit()──► Furnace (handle) ──► Client ──frames�
    transceiver. The furnace needs a port of its own: a port that serves a supervisor as a slave cannot
    be a master as well.
 3. The local time, for the clock of the furnace, which has no battery. `None` if it is unknown.
-4. The screens. They must show `accept_minutes` and `seconds_left` **as read**, never a constant.
+4. The screens, drawn from `texts::View` and nothing else, see below.
 
 ```rust,ignore
 let furnace = Furnace::new(address);
@@ -33,6 +34,23 @@ furnace.start(Box::new(open_port), local_time, stop)?;
 furnace.submit(Command::Start { target_c: 400 })?;
 furnace.snapshot(); // link, status, settings, start_blocker, last_command
 ```
+
+## One page for the whole range
+
+`View::new(&snapshot)` gives the whole page: state, values, message, menu, reason of a refusal. A
+product draws it and adds no word, so that an operator who knows one analyzer knows them all.
+
+* **English words are the ones of the panel of the furnace**: `READY`, `START ASKED`, `PROBE`,
+  `SET-POINT`, `NOW GOING TO`, `TIME LEFT`, `REMOTE START`. A test cannot check it, because the furnace is in
+  another repository: compare them when its panel changes.
+* **Order of the values**: PROBE, POWER, SET-POINT, NOW GOING TO, TUBE. In whole °C and W.
+* **Order of the menu**: ask for a start (with the present set-point), set-point, stop.
+* The number of minutes and the time left are the ones of the furnace, never a constant.
+* A word has at most 20 characters. `plain` and `wrap` adapt a text to a character display.
+* English, French and Chinese are here. A product with more languages translates `Phrase::key`
+  (`Word::ALL` and `LONG_KEYS` give the list).
+* **Same names in the configuration**: section `furnace`, keys `enabled`, `address`, `baudrate`. Only a
+  product whose port is not fixed by its board adds `port` and `direction`.
 
 ## A start, step by step
 

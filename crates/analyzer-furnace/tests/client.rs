@@ -469,7 +469,7 @@ fn panel_messages() {
     t.furnace.set_fault(11);
     t.run(1.5);
     let (list, text) = texts(&t, Lang::En);
-    assert!(text.contains("RELAY WELDED / UNPLUG THE MAINS"), "{text}");
+    assert!(text.contains("RELAY WELDED. UNPLUG THE MAINS"), "{text}");
     assert_eq!(list[0].condition, Condition::OutOfSpecification);
 
     t.furnace.set_version(9);
@@ -478,7 +478,7 @@ fn panel_messages() {
     assert_eq!(texts(&t, Lang::En).0.len(), 1);
     t.furnace.set_unplugged(true);
     t.run(7.0);
-    assert!(texts(&t, Lang::En).1.contains("no answer"));
+    assert!(texts(&t, Lang::En).1.contains("NO ANSWER"));
     assert!(messages::details(&t.client.snapshot()).is_empty());
     assert_eq!(messages::clock(245), "4:05");
 }

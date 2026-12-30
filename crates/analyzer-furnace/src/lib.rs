@@ -10,10 +10,11 @@
 //! | [`client`] | what to send next and what to believe, without any thread, port or clock |
 //! | [`service`] | thread that joins the client to a serial port |
 //! | [`simulation`] | furnace in memory, for the demonstrations and the tests |
+//! | [`texts`] | page and menu of the furnace, the same on every analyzer of the range |
 //! | [`messages`] | what the front panel tells the operator |
 //!
 //! The product keeps three things: the *factory* setting that makes the furnace exist at all, the
-//! way to open its serial port, and its own screens.
+//! way to open its serial port, and its own screens, which draw [`texts::View`].
 //!
 //! # What protects the installation
 //!
@@ -30,6 +31,7 @@ pub mod messages;
 pub mod protocol;
 pub mod service;
 pub mod simulation;
+pub mod texts;
 
 pub use client::{Client, Command, CommandReport, CommandResult, Link, Snapshot, SubmitError};
 pub use protocol::{Fault, MAX_TARGET, Program, Refusal, Request, Settings, StartBlocker, Status};

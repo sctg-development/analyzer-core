@@ -10,7 +10,7 @@ repository.workspace = true
 [features]
 default = []
 # Serialize the state of the furnace, for the products that show it on a web page.
-serde = ["dep:serde"]
+serde = []
 
 [dependencies]
 # The checksum and the trait of the serial port: the furnace uses the same bus as the slaves.
@@ -18,7 +18,8 @@ analyzer-modbus = { path = "../analyzer-modbus" }
 # The messages for the front panel, in the three languages of the range.
 analyzer-panel = { path = "../analyzer-panel" }
 log = { workspace = true }
-serde = { version = "1", features = ["derive"], optional = true }
+# Always there: the page common to the range is made to be sent, as the one of analyzer-panel.
+serde = { version = "1", features = ["derive"] }
 
 [dev-dependencies]
 serde_json = "1"
