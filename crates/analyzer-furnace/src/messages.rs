@@ -34,8 +34,7 @@ pub fn messages(snapshot: &Snapshot) -> Vec<Message> {
             text = format!("{text}. {}", advice.text.get(lang));
         }
         if let Some(left) = &notice.time_left {
-            let label = Word::TimeLeft.phrase().text;
-            text = format!("{text}. {} {left}", label.get(lang));
+            text = format!("{text}. {} {}", left.label.text.get(lang), left.value);
         }
         text.into()
     };

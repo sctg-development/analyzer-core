@@ -217,7 +217,7 @@ pub struct Value {
     /// Whole number, as on the panel of the furnace. `---` when it is unknown: never a zero, which
     /// would look like a cold furnace.
     pub value: String,
-    /// `°C` or `W`.
+    /// `°C` or `W`. Empty for a time.
     pub unit: &'static str,
 }
 
@@ -231,7 +231,7 @@ pub struct Notice {
     /// What to do, `None` when nothing can be done here.
     pub advice: Option<Phrase>,
     /// Minutes and seconds left to accept a start, `None` when none waits.
-    pub time_left: Option<String>,
+    pub time_left: Option<Value>,
 }
 
 /// Entry of the menu of the furnace.
@@ -241,6 +241,8 @@ pub struct Entry {
     pub label: Phrase,
     /// Why it would be refused now, `None` when it can be tried.
     pub blocked: Option<Phrase>,
+    /// To read before the order leaves, `None` when it is obeyed at once.
+    pub note: Option<Phrase>,
 }
 
 /// The menu. Its order is the one of the fields, on every analyzer.
@@ -281,6 +283,8 @@ impl View {
         let entry = |word: Word, blocked: Option<Phrase>| Entry {
             label: phrase(word),
             blocked,
+            // Only a start needs somebody else.
+            note: (word == Word::AskStart).then(|| phrase(Word::AcceptThere)),
         };
         Self {
             title: phrase(Word::Furnace),
@@ -391,7 +395,11 @@ fn notice(state: &Snapshot) -> Option<Notice> {
             alarm: false,
             title: accept_start(status.accept_minutes),
             advice: None,
-            time_left: Some(clock(status.seconds_left)),
+            time_left: Some(Value {
+                label: Word::TimeLeft.phrase(),
+                value: clock(status.seconds_left),
+                unit: "",
+            }),
         });
     }
     // While it runs, its state tells everything.
