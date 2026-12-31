@@ -1,4 +1,4 @@
-//! Copies a debug image and writes the folder of settings in its FAT partition.
+//! Copies a debug image and writes the settings in its FAT partition.
 
 use std::fs::File;
 use std::io::{self, BufReader, Read, Seek, SeekFrom, Write};
@@ -6,8 +6,11 @@ use std::path::Path;
 
 use crate::{Context, Error, Result};
 
-/// Folder of the settings in the FAT partition. `import.sh` of the image reads the same name.
-pub const FOLDER: &str = "debug-card";
+/// File of the settings in the FAT partition. `import.sh` of the image reads the same name.
+///
+/// One archive and not a folder: the folders made by the library `fatfs` 0.3 are not accepted by the
+/// programs that check a disk (long names for "." and ".."), and one file is easier to erase.
+pub const SETTINGS: &str = "debug-card.tar";
 /// File that marks a debug image. A normal image has no program to import the settings: the secrets
 /// would stay there, readable, and nothing would work.
 pub const MARKER: &str = "debug-card-image.txt";
@@ -17,7 +20,7 @@ pub const FORMAT: &str = "format=1";
 /// Size of the copies. Large enough to be fast, a multiple of every sector size.
 pub(crate) const CHUNK: usize = 4 << 20;
 
-/// One file of the settings: its path inside [`FOLDER`], with `/`, and its content.
+/// One file of the settings: its path inside [`SETTINGS`], with `/`, and its content.
 pub type SettingsFile = (String, Vec<u8>);
 
 /// Copies an image, compressed (`.xz`) or not, into `target`.
@@ -105,30 +108,31 @@ pub fn write_settings(disk: &mut (impl Read + Write + Seek), files: &[SettingsFi
         return Err(Error::new("this image needs another version of debug-card"));
     }
     // Two settings mixed in one card could give the key of a former technician.
-    if root.open_dir(FOLDER).is_ok() {
+    if root.open_file(SETTINGS).is_ok() {
         return Err(Error::new(
             "this image already has settings: start from the file of the release",
         ));
     }
 
     let failed = |e: io::Error| Error::new(format!("writing the settings: {e}"));
-    let folder = root.create_dir(FOLDER).map_err(failed)?;
+    // In memory first: an archive that is cut would be refused by the card, on site.
+    let mut archive = tar::Builder::new(Vec::new());
     for (path, content) in files {
-        // The library creates one level at a time.
-        let mut place = folder.clone();
-        // Always `/`, as made by this crate, also on Windows.
-        let mut parts: Vec<&str> = path.split('/').collect();
-        let name = parts.pop().unwrap_or_default();
-        for part in parts {
-            place = place.create_dir(part).map_err(failed)?;
-        }
-        // Written at once: a card pulled out later cannot hold half a key.
-        let mut file = place.create_file(name).map_err(failed)?;
-        file.write_all(content).map_err(failed)?;
-        file.flush().map_err(failed)?;
+        let mut header = tar::Header::new_gnu();
+        header.set_size(content.len() as u64);
+        // Some of them are secrets, wherever the archive is opened.
+        header.set_mode(0o600);
+        // Always `/` in `path`, as made by this crate, also on Windows.
+        archive
+            .append_data(&mut header, path, content.as_slice())
+            .map_err(failed)?;
     }
+    let archive = archive.into_inner().map_err(failed)?;
+    let mut file = root.create_file(SETTINGS).map_err(failed)?;
+    file.write_all(&archive).map_err(failed)?;
+    file.flush().map_err(failed)?;
     // The borrows of the file system must end before it is closed.
-    drop((folder, root));
+    drop((file, root));
     system.unmount().map_err(failed)
 }
 

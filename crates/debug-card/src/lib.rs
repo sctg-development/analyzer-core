@@ -1,13 +1,13 @@
 //! Prepares the SD card that a technician uses to find a fault in an instrument on site.
 //!
 //! The release of a product holds a *debug image*: the normal system with measuring tools, but inert.
-//! It has no SSH, no tunnel, no password and no key. This tool copies it and adds one folder of
+//! It has no SSH, no tunnel, no password and no key. This tool copies it and adds one archive of
 //! settings for one intervention: the configuration of the customer, the key of the technician, a
-//! tunnel, the network and a date of end. The card imports the folder at its first start.
+//! tunnel, the network and a date of end. The card imports it at its first start.
 //!
 //! The original card of the customer stays untouched: putting it back ends the intervention.
 //!
-//! # Why only a folder
+//! # Why only one file
 //!
 //! The Linux partition is in ext4, which neither macOS nor Windows can write. The first partition is
 //! in FAT, that a small library writes everywhere, without administrator rights nor mount.
@@ -23,7 +23,7 @@
 //! | [`access`] | SSH keys and tunnel token |
 //! | [`network`] | address of the card |
 //! | [`expiry`] | end of the intervention |
-//! | [`image`] | copies the image and writes the folder |
+//! | [`image`] | copies the image and writes the settings |
 //! | [`prepare`] | the whole preparation |
 //! | [`disk`] | writes the result on a card, after several refusals |
 

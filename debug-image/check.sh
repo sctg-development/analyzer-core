@@ -40,7 +40,7 @@ for symbols in /usr/lib/debug/.build-id/*/*.debug; do
 done
 [ "$found" -gt 0 ] || fail "no debug symbols"
 
-if [ ! -d /boot/firmware/debug-card ]; then
+if [ ! -e /boot/firmware/debug-card.tar ]; then
     # The image of the release.
     [ ! -e /etc/debug-card ] || fail "the image is not inert"
     if /usr/local/lib/debug-card/expire.sh check; then fail "a card without settings must be closed"; fi
@@ -49,9 +49,9 @@ if [ ! -d /boot/firmware/debug-card ]; then
 fi
 
 # A prepared card. The FAT partition is read only here: the import works on a copy.
-cp -R /boot/firmware/debug-card /tmp/debug-card
-/usr/local/lib/debug-card/import.sh /tmp/debug-card
-[ ! -e /tmp/debug-card ] || fail "the settings are still on the FAT partition"
+cp /boot/firmware/debug-card.tar /tmp/debug-card.tar
+/usr/local/lib/debug-card/import.sh /tmp/debug-card.tar
+[ ! -e /tmp/debug-card.tar ] || fail "the settings are still on the FAT partition"
 [ ! -e /etc/debug-card/client ] || fail "the configuration was not applied"
 # The two secrets of the card.
 for name in tunnel-token ssh_host_ed25519_key; do

@@ -11,7 +11,7 @@
 
 mod common;
 
-use common::{disk, now, read_fat, request, token};
+use common::{disk, now, request, token};
 use debug_card::image::FORMAT;
 use debug_card::prepare::{Request, prepare};
 use debug_card::redact::REMOVED;
@@ -24,7 +24,7 @@ type Mistake<'a> = Box<dyn Fn(&mut Request) + 'a>;
 /// Stops with the name of the file when it is missing: this is what a failed test must say first.
 fn setting(image: &std::path::Path, name: &str) -> String {
     // The name of the missing file is the message.
-    String::from_utf8(read_fat(image, &format!("debug-card/{name}")).expect(name)).unwrap()
+    String::from_utf8(common::setting(image, name).expect(name)).unwrap()
 }
 
 /// Everything at once: configuration, data, tunnel and fixed address.
@@ -107,6 +107,7 @@ fn a_complete_card() {
     // The rest of the disk is the one of the release.
     let (made, origin) = (std::fs::read(card).unwrap(), disk(Some(FORMAT)));
     // The Linux partition, which this tool cannot read, and the table.
+    // One byte changed there could stop the card at its start.
     assert_eq!(made.len(), origin.len());
     assert_eq!(made[made.len() - 5000..], origin[origin.len() - 5000..]);
     assert_eq!(made[..512], origin[..512]);

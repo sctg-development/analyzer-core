@@ -22,6 +22,8 @@ serde = "1"
 # float_roundtrip: a coefficient of a calibration must not change in its last digit.
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 serde_yaml_ng = "0.10"
+# Without the attributes of the files of this computer, which mean nothing on the card.
+tar = { version = "0.4", default-features = false }
 ssh-key = { version = "0.6.7", default-features = false, features = ["ed25519", "std"] }
 toml = { version = "1", features = ["preserve_order"] }
 

@@ -77,7 +77,7 @@ fn prepares_without_showing_a_secret() {
     // The two secrets of the request.
     assert!(!text.contains("4711") && !text.contains(&common::token()));
     // DHCP: no file at all, and not an empty one.
-    assert!(common::read_fat(&request.output, "debug-card/network.nmconnection").is_none());
+    assert!(common::setting(&request.output, "network.nmconnection").is_none());
 
     // Options that would be ignored, or that are missing.
     for more in [

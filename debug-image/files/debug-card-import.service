@@ -1,9 +1,9 @@
 # Reads the settings of the intervention at the first start, see import.sh.
 [Unit]
 Description=Debug card - settings of the intervention
-# "|": one of the two is enough. The second folder is a configuration that could not be applied: the unit fails again at each start, and the
+# "|": one of the two is enough. The folder is a configuration that could not be applied: the unit fails again at each start, and the
 # program of the instrument, which requires it, stays stopped.
-ConditionPathExists=|/boot/firmware/debug-card
+ConditionPathExists=|/boot/firmware/debug-card.tar
 ConditionPathExists=|/etc/debug-card/client
 RequiresMountsFor=/boot/firmware
 # The address of the card must be there before the network starts.

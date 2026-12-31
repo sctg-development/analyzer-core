@@ -17,13 +17,16 @@ tool or adds a product.
 The debug image is **inert**: no SSH, no tunnel, no password, no key. It can therefore be published. The program that it
 holds is byte for byte the one of the normal image; only its symbols are added, in files beside it.
 
-`debug-card prepare` writes one folder on the first partition, in FAT. The Linux partition is in ext4, which neither macOS
-nor Windows can write: the card imports the folder itself at its first start, then erases it.
+`debug-card prepare` writes one file on the first partition, in FAT. The Linux partition is in ext4, which neither macOS
+nor Windows can write: the card imports the file itself at its first start, then erases it.
 
-## Format of the folder `debug-card/`
+## Format of `debug-card.tar`
 
 The first line of `debug-card-image.txt`, on the same partition, says which format the image understands. Change the
 number on both sides when a file changes its meaning.
+
+An archive and not a folder: the folders that the library `fatfs` 0.3 writes are refused by `fsck.vfat`. The check of the image, which runs
+`fsck.vfat` on a prepared card, found it.
 
 | File | Content |
 |---|---|
@@ -37,7 +40,7 @@ number on both sides when a file changes its meaning.
 
 ## Start of a card
 
-1. `debug-card-import.service` copies the access to `/etc/debug-card`, then overwrites and erases the folder in FAT.
+1. `debug-card-import.service` copies the access to `/etc/debug-card`, then overwrites and erases the archive in FAT.
 2. It calls `apply-config.sh` of the product, which installs the configuration. **If this fails, the program of the
    instrument does not start**, also after a restart: with its default configuration it would drive the relays and the
    outputs of the site with wrong values. SSH still opens, to see why.
@@ -55,7 +58,7 @@ number on both sides when a file changes its meaning.
 | `gdbserver` through the SSH session, never on a port | the real program is still at `/usr/bin/gdbserver` |
 | Secrets of the customer replaced before they reach the card | the rule knows names and usual forms, not everything: read the list |
 | Date of end | the clock of a Raspberry Pi without battery or network can be wrong |
-| Folder overwritten, then erased | a card may keep former blocks |
+| Archive overwritten, then erased | a card may keep former blocks |
 
 A lost card holds its tunnel token. **Only deleting the tunnel closes it for sure**, with Cloudflare Access in front of it
 in the meantime.

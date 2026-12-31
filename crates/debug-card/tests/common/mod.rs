@@ -75,6 +75,23 @@ pub fn read_fat(image: &Path, name: &str) -> Option<Vec<u8>> {
     Some(content)
 }
 
+/// Reads one file of the settings, `None` when it does not exist.
+///
+/// The archive as a whole is checked at the same time: one that is cut stops the test.
+pub fn setting(image: &Path, name: &str) -> Option<Vec<u8>> {
+    let archive = read_fat(image, "debug-card.tar")?;
+    for entry in tar::Archive::new(archive.as_slice()).entries().unwrap() {
+        let mut entry = entry.unwrap();
+        // Compared as bytes: a path of Windows would have another separator.
+        if entry.path_bytes().as_ref() == name.as_bytes() {
+            let mut content = Vec::new();
+            entry.read_to_end(&mut content).unwrap();
+            return Some(content);
+        }
+    }
+    None
+}
+
 /// A token with the right shape, which belongs to no tunnel.
 pub fn token() -> String {
     // Built in two pieces, so that no tool that looks for lost keys takes it for one.

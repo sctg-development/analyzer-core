@@ -1,14 +1,14 @@
 #!/bin/sh
 # Imports the settings of one intervention, written by `debug-card prepare` on the FAT partition, then erases them from there.
 #
-#   import.sh [folder]            (default: /boot/firmware/debug-card)
+#   import.sh [archive]            (default: /boot/firmware/debug-card.tar)
 #
 # Two steps. The first one gives the access; the second one the configuration of the customer. When the second fails, the technician can still
 # enter and see why, while the program stays stopped: with the default configuration, it would drive the outputs of the site with wrong values.
 #
 # A power cut at any moment only means that the step is done again.
 set -eu
-from=${1:-/boot/firmware/debug-card}
+archive=${1:-/boot/firmware/debug-card.tar}
 to=/etc/debug-card
 network=/etc/NetworkManager/system-connections/debug-card.nmconnection
 # Before any file: none of them may be readable by another user, even for an instant.
@@ -17,7 +17,11 @@ umask 077
 # One value of the settings. Read as a text, never run as a script: the FAT partition can be changed by anybody who holds the card.
 value() { sed -n "s/^$1=\([a-z0-9]*\)\$/\1/p" "$from/settings" | head -n 1; }
 
-if [ -d "$from" ]; then
+if [ -e "$archive" ]; then
+    # /run is in memory: this copy of the secrets disappears by itself.
+    from=$(mktemp -d /run/debug-card.XXXXXX)
+    trap 'rm -rf "$from"' EXIT
+    tar -xf "$archive" --no-same-owner -C "$from"
     [ "$(value format)" = 1 ] || { echo "settings of another version: make the card again" >&2; exit 1; }
     expires=$(value expires)
     [ "$expires" -gt 0 ] || { echo "no date of end" >&2; exit 1; }
@@ -52,8 +56,7 @@ if [ -d "$from" ]; then
 
     # Overwritten first. A card may keep former blocks: this protects from a curious person, not from a laboratory. The tunnel must be deleted
     # at the end of the intervention for this reason too.
-    find "$from" -type f -exec shred -u {} +
-    rm -rf "$from"
+    shred -u "$archive"
     sync
     echo "access imported"
 fi

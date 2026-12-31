@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs the product, then the debugging tools, in the disk image. Run by raspberry-image.sh inside the image, which is not started.
 #
-# The result is inert: no SSH, no tunnel, no password, no key. Only the folder written by `debug-card prepare` opens it.
+# The result is inert: no SSH, no tunnel, no password, no key. Only the archive written by `debug-card prepare` opens it.
 set -eu
 cd /run/payload
 sh ./setup-product.sh
