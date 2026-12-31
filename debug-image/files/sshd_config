@@ -1,0 +1,33 @@
+# SSH server of a debug card. Separate from the one of the system, which stays off: an update cannot change these rules.
+Port 22
+# Address to listen to: this computer only, or also the network of the site. Written by import.sh.
+Include /etc/debug-card/listen.conf
+HostKey /etc/debug-card/ssh_host_ed25519_key
+
+# One user, with the key of the technician and nothing else.
+AllowUsers debug
+AuthenticationMethods publickey
+AuthorizedKeysFile /etc/debug-card/authorized_keys
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitRootLogin no
+UsePAM yes
+
+# The web page of the instrument can be seen through SSH, but the card is not a way into the network of the customer.
+AllowTcpForwarding local
+PermitOpen 127.0.0.1:* localhost:*
+GatewayPorts no
+PermitTunnel no
+X11Forwarding no
+AllowAgentForwarding no
+# Not from the user: they could change the rules above.
+PermitUserEnvironment no
+PermitUserRC no
+
+# Finds a tunnel that was cut, and closes its session.
+ClientAliveInterval 30
+ClientAliveCountMax 4
+# To copy the crashes and the logs.
+Subsystem sftp internal-sftp
+# Already shown by the session itself.
+PrintMotd no

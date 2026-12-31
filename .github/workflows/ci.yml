@@ -32,3 +32,22 @@ jobs:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: lcov.info
           fail_ci_if_error: true
+
+  # The computer of a technician can be any of the three. The other crates only run on Linux.
+  debug-card:
+    strategy:
+      # A failure on one system must not hide the result of the others.
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --locked -p debug-card
+      # Scripts of the debug image. What they do is checked by the products, inside the real image.
+      - name: Look for mistakes in the scripts
+        if: runner.os == 'Linux'
+        # SC1091: product.conf belongs to each product. SC2016: the quotes are simple on purpose.
+        run: shellcheck -s sh -e SC1091,SC2016 debug-image/*.sh debug-image/files/*.sh debug-image/files/gdbserver debug-image/files/debug-attach

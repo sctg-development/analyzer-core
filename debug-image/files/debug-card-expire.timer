@@ -1,0 +1,12 @@
+# Looks at the date every five minutes, and not once at the exact time: the clock may jump when a time server answers.
+[Unit]
+Description=Debug card - end of the intervention
+
+[Timer]
+# Late enough for a time server to answer.
+OnBootSec=2min
+# A few minutes too many do not matter: the tunnel is deleted by a person.
+OnUnitActiveSec=5min
+
+[Install]
+WantedBy=timers.target

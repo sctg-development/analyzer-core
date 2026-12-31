@@ -5,13 +5,15 @@
 ```
 analyzer-core/
 ├── Cargo.toml                 workspace
+├── debug-image/               scripts that make the debug image of a product, used by its CI
 └── crates/
     ├── analyzer-modbus/       Modbus slave core
     ├── analyzer-hal/          hardware abstraction (I2C drivers, display, keypad traits)
     ├── analyzer-outputs/      analog output logic (scaling, NE43, fault, calibration)
     ├── analyzer-alarms/       alarm logic (thresholds, hysteresis, fail-safe relays)
     ├── analyzer-panel/        front panel of the range (state, trend, web page, 20x4 display)
-    └── analyzer-furnace/      master of the conversion furnace, an accessory common to the range
+    ├── analyzer-furnace/      master of the conversion furnace, an accessory common to the range
+    └── debug-card/            program for the computer of a technician, never part of an instrument
 ```
 
 ## Design rules

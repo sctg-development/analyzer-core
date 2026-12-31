@@ -1,0 +1,9 @@
+# Started by the timer of the same name, see expire.sh.
+[Unit]
+Description=Debug card - end of the intervention
+# The orders to stop must not come before the start is finished.
+After=debug-card-import.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/lib/debug-card/expire.sh apply

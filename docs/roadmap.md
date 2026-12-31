@@ -12,6 +12,7 @@ Order of extraction, by value and risk. "From" is the code to move.
 | 6 | `analyzer-panel` | new code | **done**: same screen for every analyzer of the range. SPOTSULF had no web page, rust-photoacoustic no local display |
 | 7 | `analyzer-sim` | SPOTSULF `src/sim`, rust-photoacoustic `simulated_photoacoustic.rs` | shared scenario machinery |
 | 8 | `analyzer-furnace` | new code | **done**: Modbus RTU master of the zirconium conversion furnace, used by both products. Not tried on a real bus yet |
+| 9 | `debug-card` | new code | **done**: SD card of an intervention on site, with the scripts of `debug-image`. Never used on a real Raspberry Pi nor through a real tunnel yet |
 
 ## Known constraints
 

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Gives the running program of the instrument to gdb, through the SSH session. From the computer of the technician, in gdb:
+#
+#   target extended-remote | ssh ... debug@... sudo debug-attach
+#
+# WARNING: while gdb holds the program, it is stopped. It measures nothing, its alarms do not change, and its relays and analog outputs keep
+# their last state. Agree with the operator of the site before.
+set -eu
+unit=$(cat /usr/local/lib/debug-card/program-unit)
+process=$(systemctl show --property=MainPID --value "$unit")
+# systemd answers 0 when nothing runs.
+[ "$process" -gt 0 ] || { echo "$unit is not running" >&2; exit 1; }
+# --once: ends with gdb, and the program goes on.
+exec gdbserver --once --attach - "$process"
