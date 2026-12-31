@@ -81,6 +81,9 @@ sh kit/debug-image/split-symbols.sh build/program-symbols.tar.xz target/release/
 sh kit/debug-image/payload.sh build/payload deploy/debug build/program-symbols.tar.xz
 sudo sh deploy/raspberry-image.sh build build/payload build/program-debug.img.xz
 sudo sh deploy/raspberry-image.sh check build/payload build/program-debug.img.xz
+# The same image after the work of a technician.
+sh kit/debug-image/prepare-test.sh build/payload build/program-debug.img.xz config/example.toml build/test/card.img.xz
+sudo sh deploy/raspberry-image.sh check build/payload build/test/card.img.xz
 ```
 
 `check` runs twice: on the published file, which must be inert, then on the same file after a real `debug-card prepare` with
