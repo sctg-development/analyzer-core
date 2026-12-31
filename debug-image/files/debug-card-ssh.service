@@ -1,0 +1,22 @@
+# SSH server of the technician. Without settings, or after the date of end, it does not start.
+[Unit]
+Description=Debug card - SSH
+# Not "Requires": the technician must also enter when the configuration could not be applied.
+After=network.target debug-card-import.service
+ConditionPathExists=/etc/debug-card/authorized_keys
+
+[Service]
+# The server says itself when it is ready.
+Type=notify
+# Needed by the server, and lost at each start of the computer.
+RuntimeDirectory=sshd
+RuntimeDirectoryMode=0755
+ExecCondition=/usr/local/lib/debug-card/expire.sh check
+ExecStart=/usr/sbin/sshd -D -f /usr/local/lib/debug-card/sshd_config
+# A restart of the server must not cut the technician. expire.sh closes the sessions.
+KillMode=process
+Restart=on-failure
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

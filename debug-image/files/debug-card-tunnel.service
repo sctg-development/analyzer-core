@@ -1,0 +1,30 @@
+# Tunnel of the intervention. It only calls out, towards Cloudflare: no port has to be opened to the site.
+[Unit]
+Description=Debug card - tunnel
+Wants=network-online.target
+After=network-online.target debug-card-import.service
+ConditionPathExists=/etc/debug-card/tunnel-token
+# A site may give the network hours after the start.
+StartLimitIntervalSec=0
+
+[Service]
+Type=exec
+# Answers no after the date of end: systemd then takes it as "nothing to do", not as a fault.
+ExecCondition=/usr/local/lib/debug-card/expire.sh check
+# In a file and not on the command line, that every program of the computer can read. This user exists only while the tunnel runs, and gets the
+# file through systemd.
+DynamicUser=yes
+LoadCredential=token:/etc/debug-card/tunnel-token
+# The version is the one that was checked: no update by itself.
+ExecStart=/usr/local/bin/cloudflared --no-autoupdate tunnel run --token-file ${CREDENTIALS_DIRECTORY}/token
+Restart=always
+RestartSec=15
+# It talks to the Internet: a fault in it must not reach the rest of the card.
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateDevices=yes
+CapabilityBoundingSet=
+
+[Install]
+WantedBy=multi-user.target

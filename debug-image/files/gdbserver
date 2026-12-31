@@ -1,0 +1,17 @@
+#!/bin/sh
+# Refuses to open a port: gdbserver has no password, and whoever reaches its port can run anything on this computer.
+#
+# This file is found before the real program. With "-" as address, gdbserver talks through the SSH session that started it: this is as
+# convenient, and nothing listens. See debug-attach.
+set -eu
+for argument in "$@"; do
+    # Only the word "-" by itself. After it come the program and its arguments, which are free.
+    if [ "$argument" = - ]; then exec /usr/bin/gdbserver "$@"; fi
+    case "$argument" in
+        --version | --help) exec /usr/bin/gdbserver "$argument" ;;
+        --*) ;;
+        *) break ;;
+    esac
+done
+echo "gdbserver only works through SSH on this card: use - as address, or debug-attach" >&2
+exit 1

@@ -1,0 +1,29 @@
+[package]
+name = "debug-card"
+description = "Prepares the SD card that a technician uses to find a fault in an instrument on site"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license-file = "../../LICENSE.md"
+repository.workspace = true
+
+# Everything here is written in Rust only, without any C library: the tool must build and run in the
+# same way on macOS, Windows and Linux.
+[dependencies]
+clap = { version = "4", features = ["derive"] }
+# Dates in the messages. Without the clock: the time always comes from the standard library.
+chrono = { version = "0.4", default-features = false, features = ["alloc"] }
+fatfs = { version = "0.3.6", default-features = false, features = ["std", "alloc"] }
+getrandom = "0.4"
+lzma-rust2 = "0.27"
+# Description of a disk by macOS.
+plist = "1"
+serde = "1"
+# float_roundtrip: a coefficient of a calibration must not change in its last digit.
+serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
+serde_yaml_ng = "0.10"
+ssh-key = { version = "0.6.7", default-features = false, features = ["ed25519", "std"] }
+toml = { version = "1", features = ["preserve_order"] }
+
+[dev-dependencies]
+tempfile = "3"
