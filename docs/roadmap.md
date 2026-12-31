@@ -11,6 +11,7 @@ Order of extraction, by value and risk. "From" is the code to move.
 | 5 | `analyzer-config` | SPOTSULF `src/config.rs`, `settings.rs`, `storage.rs` | atomic writes, duplicate-GPIO rejection, one format (TOML) |
 | 6 | `analyzer-panel` | new code | **done**: same screen for every analyzer of the range. SPOTSULF had no web page, rust-photoacoustic no local display |
 | 7 | `analyzer-sim` | SPOTSULF `src/sim`, rust-photoacoustic `simulated_photoacoustic.rs` | shared scenario machinery |
+| 8 | `analyzer-furnace` | new code | **done**: Modbus RTU master of the zirconium conversion furnace, used by both products. Not tried on a real bus yet |
 
 ## Known constraints
 

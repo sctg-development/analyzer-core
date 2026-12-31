@@ -10,13 +10,15 @@ analyzer-core/
     ├── analyzer-hal/          hardware abstraction (I2C drivers, display, keypad traits)
     ├── analyzer-outputs/      analog output logic (scaling, NE43, fault, calibration)
     ├── analyzer-alarms/       alarm logic (thresholds, hysteresis, fail-safe relays)
-    └── analyzer-panel/        front panel of the range (state, trend, web page, 20x4 display)
+    ├── analyzer-panel/        front panel of the range (state, trend, web page, 20x4 display)
+    └── analyzer-furnace/      master of the conversion furnace, an accessory common to the range
 ```
 
 ## Design rules
 
 1. **Traits at the boundary.** A crate defines what it needs from the product as a trait
-   (for Modbus: `DataModel`) and never imports product code.
+   (for Modbus: `DataModel`) and never imports product code. `analyzer-furnace` is the only crate
+   that knows a device by its registers: the furnace is an accessory of the range, not a product.
 2. **Synchronous core.** Threads and blocking I/O; no runtime dependency. This keeps the
    crates usable on the Raspberry Pi and testable without an executor.
 3. **Errors are values.** Public functions return `Result`; no panics on external input

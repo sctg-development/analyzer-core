@@ -10,13 +10,16 @@ stacks, hardware abstractions and common logic that do not depend on a measureme
 | [`analyzer-outputs`](crates/analyzer-outputs) | Analog outputs: 4-20 mA / 0-10 V scaling, NAMUR NE43, fault action, two-point calibration | extracted from SPOTSULF |
 | [`analyzer-alarms`](crates/analyzer-alarms) | Alarms: high / high-high with hysteresis, fail-safe relays | extracted from SPOTSULF |
 | [`analyzer-panel`](crates/analyzer-panel) | Front panel of the range: state of an instrument, trend, web page, 20x4 display | written for both products |
+| [`analyzer-furnace`](crates/analyzer-furnace) | Remote control of the zirconium conversion furnace, an accessory of some installations: Modbus RTU master | written for both products |
 
 See [docs/README.md](docs/README.md) for the design manual and the [roadmap](docs/roadmap.md).
 
 ## Principles
 
 * **No product knowledge.** A crate here never mentions spotsulf, photoacoustics or a
-  register map: products plug their own data in through traits.
+  register map: products plug their own data in through traits. One exception, on purpose:
+  `analyzer-furnace` knows the registers of the furnace, which is the same accessory for every
+  product. Two copies of its safety rules would end up different.
 * **Developed to SIL expectations.** Line coverage is gated at 80 % in CI
   (`cargo llvm-cov --fail-under-lines 80`) and reported to Codecov. Negative paths
   (malformed input, hardware failures) are tested as much as the nominal ones.

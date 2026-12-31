@@ -11,6 +11,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "analyzer-furnace"
+version = "0.1.0"
+dependencies = [
+ "analyzer-modbus",
+ "analyzer-panel",
+ "log",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "analyzer-hal"
 version = "0.1.0"
 dependencies = [
