@@ -95,4 +95,4 @@ keys made for the test. The second run imports the settings, enters by SSH, then
 ## What was never tried
 
 No card was started on a real Raspberry Pi, and no real tunnel was opened. The checks run with an emulator of the processor,
-without the kernel of the card. `debug-card write` was tested in memory, never on a real card.
+without the kernel of the card, nor `systemd`; `sudo` cannot work there, so only its rule is read. `debug-card write` was tested in memory, never on a real card.

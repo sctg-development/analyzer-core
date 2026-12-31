@@ -62,12 +62,18 @@ done
 # The real server and a real connection. Another port: this one may be taken by the computer that runs the check.
 install -d -m 0755 /run/sshd
 /usr/sbin/sshd -t -f /usr/local/lib/debug-card/sshd_config
+# Also after a failure: a server left behind would keep the disk busy.
+trap "pkill -f 'sshd.* -p 2222' || true" EXIT
 /usr/sbin/sshd -f /usr/local/lib/debug-card/sshd_config -p 2222 -E /tmp/sshd.log
 install -m 0600 test/key /tmp/key
 echo "[127.0.0.1]:2222 $(cut -d ' ' -f 1,2 /etc/debug-card/ssh_host_ed25519_key.pub)" > /tmp/known
 connect() { ssh -p 2222 -i /tmp/key -o BatchMode=yes -o UserKnownHostsFile=/tmp/known "$@"; }
-# Root, because the technician needs it, with a key that only exists for this test.
-[ "$(connect debug@127.0.0.1 sudo id -u)" = 0 ] || { cat /tmp/sshd.log; fail "the technician cannot enter"; }
+# With a key that only exists for this test.
+[ "$(connect debug@127.0.0.1 id -un)" = debug ] || { cat /tmp/sshd.log; fail "the technician cannot enter"; }
+# The technician must become root. Only the rule and the rights of the file are read: the emulator of the processor starts sudo without its
+# privileges, so that the real command cannot work here.
+sudo -l -U debug | grep -q 'NOPASSWD: ALL' || fail "the technician cannot become root"
+[ -u /usr/bin/sudo ] || fail "sudo has lost its rights"
 if connect -o PubkeyAuthentication=no debug@127.0.0.1 true; then fail "entered without a key"; fi
 if connect root@127.0.0.1 true; then fail "root can enter"; fi
 # The test card was prepared without --lan.
