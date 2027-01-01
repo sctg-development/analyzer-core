@@ -17,9 +17,16 @@ done
 case " $line " in *" console=tty1 "*) fail "the kernel writes on the first screen" ;; esac
 grep -qx 'disable_splash=1' /boot/firmware/config.txt || fail "the first picture is the one of the Raspberry Pi"
 for unit in userconfig.service getty@tty1.service autovt@tty1.service ssh.service ssh.socket sshswitch.service; do masked "$unit"; done
-# The program of the image, for the processor of the card. There is no display here: it must say so and end, not wait.
-if message=$(boot-screen /usr/local/share/boot-screen/picture.png 2>&1); then fail "boot-screen found a display in the emulator"; fi
-echo "$message" | grep -q 'No such file' || fail "boot-screen: $message"
+# The program of the image and the picture of the product, on a display made of files. Never on the real one: the computer that runs this check
+# may have a display, and it is not ours.
+mkdir /tmp/display
+echo 1920,1080 > /tmp/display/virtual_size
+echo 16 > /tmp/display/bits_per_pixel
+echo 3840 > /tmp/display/stride
+boot-screen /usr/local/share/boot-screen/picture.png /tmp/no-console /tmp/display /tmp/memory
+[ "$(stat -c %s /tmp/memory)" = $((3840 * 1080)) ] || fail "the picture does not fill the display"
+# A single colour would be a screen without picture. od writes the same line only once: one colour gives three lines.
+[ "$(od -An -tx2 /tmp/memory | wc -l)" -gt 100 ] || fail "the picture is empty"
 
 if [ ! -d access ]; then
     [ ! -e /root/.ssh/authorized_keys ] || fail "a key without access given"

@@ -19,20 +19,43 @@ if grep -vqE '^(#.*|ssh-ed25519 [A-Za-z0-9+/=]+( .*)?)?$' "$keys" || ! grep -q '
     exit 1
 fi
 
+# Before the passwords too: the openssl of macOS cannot do it, and its message would come after the authorization of 1Password.
+case "$(printf 'test\n' | openssl passwd -6 -stdin 2> /dev/null)" in
+    '$6$'*) ;;
+    *) echo "$(command -v openssl): this openssl cannot make SHA-512 fingerprints, install openssl 1.1.1 or later" >&2; exit 1 ;;
+esac
+
 # One reading: with 1Password, the file is a pipe, and each reading may ask for an authorization.
 content=$(cat "$env")
+[ -n "$content" ] || { echo "$env: nothing was read. Unlock 1Password, accept its request, then start again" >&2; exit 1; }
 # Only these two lines are used. The file is not run as a script: it holds other secrets, which this program has no reason to know.
+# Accepted around the value: spaces, quotes, a comment after it, an end of line of Windows. Status 3: no line has this name.
 value() {
     printf '%s\n' "$content" | awk -v name="$1" '
-        { sub(/^export +/, "") }
-        index($0, name "=") == 1 { text = substr($0, length(name) + 2); gsub(/^["\047]|["\047][ \t]*$/, "", text); print text; exit }'
+        { sub(/\r$/, ""); sub(/^[ \t]*(export[ \t]+)?/, "") }
+        index($0, name) == 1 && substr($0, length(name) + 1) ~ /^[ \t]*=/ {
+            text = substr($0, length(name) + 1); sub(/^[ \t]*=[ \t]*/, "", text)
+            quote = substr(text, 1, 1)
+            if (quote == "\"" || quote == "\047") { text = substr(text, 2); end = index(text, quote); if (end) text = substr(text, 1, end - 1) }
+            else sub(/[ \t]+#.*$/, "", text)
+            gsub(/^[ \t]+|[ \t]+$/, "", text)
+            found = 1; print text; exit }
+        END { if (!found) exit 3 }'
 }
-# Answers no without showing what was wrong, except its name.
+# Says what is wrong in the form, never the value: the number of characters and the version are enough to find a wrong line.
+# Capital letters are accepted and kept: the password is what is typed on the keyboard, exactly as it is stored.
 valid() {
-    printf '%s' "$2" | grep -qE '^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$' ||
-        { echo "$1: not found, or not a UUID of version 7 in small letters" >&2; exit 1; }
+    printf '%s' "$2" | grep -qE '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$' && return
+    if [ -z "$2" ]; then reason="the line exists, but its value is empty"
+    elif printf '%s' "$2" | grep -qE '^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$'; then
+        reason="a UUID of version $(printf '%s' "$2" | cut -c 15), version 7 is needed: its date finds an old password again"
+    else reason="not a UUID, ${#2} characters instead of 36"; fi
+    echo "$1: $reason" >&2
+    exit 1
 }
-root_password=$(value "$root") analysis_password=$(value "$analysis")
+absent() { echo "$1: no line of $env has this name" >&2; exit 1; }
+root_password=$(value "$root") || absent "$root"
+analysis_password=$(value "$analysis") || absent "$analysis"
 valid "$root" "$root_password"
 valid "$analysis" "$analysis_password"
 
@@ -45,7 +68,6 @@ created() {
 # By the standard input: a command line can be read by every program of the computer.
 fingerprint() { printf '%s\n' "$1" | openssl passwd -6 -stdin; }
 root_hash=$(fingerprint "$root_password") analysis_hash=$(fingerprint "$analysis_password")
-case "$root_hash$analysis_hash" in '$6$'*'$6$'*) ;; *) echo "this openssl cannot make SHA-512 fingerprints" >&2; exit 1 ;; esac
 dates="root $(created "$root_password"), analysis $(created "$analysis_password")"
 
 for repository in "$@"; do
