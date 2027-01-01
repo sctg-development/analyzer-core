@@ -1,0 +1,12 @@
+{
+  "about": "What this project is for, shown on the map of the projects. Change it here when the project changes. role: 44 characters at most.",
+  "group": "base",
+  "fr": {
+    "role": "Briques logicielles communes",
+    "text": "Les parties de programme, en Rust, que les analyseurs partagent : communication Modbus, lecture des entrées, sorties 4-20 mA, alarmes, face avant et commande du four. Elles sont écrites et testées une seule fois ici, puis reprises par chaque analyseur."
+  },
+  "en": {
+    "role": "Shared software blocks",
+    "text": "The parts of program, in Rust, that the analyzers share: Modbus communication, reading of the inputs, 4-20 mA outputs, alarms, front panel and control of the furnace. They are written and tested once here, then taken by each analyzer."
+  }
+}
