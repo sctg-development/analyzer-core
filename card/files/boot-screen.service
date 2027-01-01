@@ -1,0 +1,9 @@
+# Shows the picture of the product on the external screen. Started by 80-boot-screen.rules, each time that a display appears.
+[Unit]
+Description=Picture of the external screen
+# As early as possible: the normal dependencies would wait for the end of the preparation of the disks.
+DefaultDependencies=no
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/boot-screen /usr/local/share/boot-screen/picture.png
