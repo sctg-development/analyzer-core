@@ -5,6 +5,7 @@
 ```
 analyzer-core/
 ├── Cargo.toml                 workspace
+├── card/                      scripts that give a production image its external screen and its access, used by the CI of each product
 ├── debug-image/               scripts that make the debug image of a product, used by its CI
 └── crates/
     ├── analyzer-modbus/       Modbus slave core
@@ -13,6 +14,7 @@ analyzer-core/
     ├── analyzer-alarms/       alarm logic (thresholds, hysteresis, fail-safe relays)
     ├── analyzer-panel/        front panel of the range (state, trend, web page, 20x4 display)
     ├── analyzer-furnace/      master of the conversion furnace, an accessory common to the range
+    ├── boot-screen/           picture of the product on an external screen, in place of the messages of Linux
     └── debug-card/            program for the computer of a technician, never part of an instrument
 ```
 

@@ -1,0 +1,20 @@
+# SSH server of a card in production. Keys only: the passwords of the card are for a keyboard connected to it, never for the network.
+[Unit]
+Description=SSH for the maintenance
+After=network.target
+
+[Service]
+# -F -E  in the foreground, messages in the journal
+# -s     no password, for anybody
+# -R     makes the key of this card at the first connection: in the image, it would be the same everywhere
+# -r     the only type of key that is made
+# -k     nothing of this network can be given to another one. The other direction stays: some web pages only answer on the card itself
+# -I     an abandoned session ends after one hour
+ExecStart=/usr/sbin/dropbear -F -E -s -R -r /etc/dropbear/dropbear_ed25519_host_key -k -I 3600 -p 22
+# A restart of the server must not cut the person who works.
+KillMode=process
+Restart=always
+RestartSec=15
+
+[Install]
+WantedBy=multi-user.target

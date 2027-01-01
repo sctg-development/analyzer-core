@@ -1,0 +1,3 @@
+# The kernel makes this device only when a monitor is connected, which may be hours after the start: a unit started with the system would
+# find nothing.
+ACTION!="remove", SUBSYSTEM=="graphics", KERNEL=="fb0", TAG+="systemd", ENV{SYSTEMD_WANTS}+="boot-screen.service"

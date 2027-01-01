@@ -1,0 +1,19 @@
+[package]
+name = "boot-screen"
+description = "Shows one picture on the external screen of an instrument, in place of the messages of Linux"
+version.workspace = true
+edition.workspace = true
+authors.workspace = true
+license-file = "../../LICENSE.md"
+repository.workspace = true
+
+# Few dependencies, and no graphic library: the program runs in the first seconds of a start, also on a Pentium.
+[dependencies]
+png = "0.18"
+
+# Only to silence the text of the console, an order that the standard library does not have.
+[target.'cfg(target_os = "linux")'.dependencies]
+libc = "0.2"
+
+[dev-dependencies]
+tempfile = "3"
