@@ -70,5 +70,5 @@ another computer: no password prevents this.
 
 ## What was never tried
 
-No monitor was looked at: the emulator has no display, and no card was started on a real Raspberry Pi. To look at first: the time of black
+No monitor was looked at: the check of the image draws on a display made of files, and no card was started on a real Raspberry Pi. To look at first: the time of black
 before the picture, a monitor connected after the start, and the first start, which also extends the disk.

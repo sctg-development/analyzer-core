@@ -61,6 +61,7 @@ fn picture_is_centred_and_not_deformed() {
     // The height decides: 60 pixels, hence 60 in width too, from 70 to 130 and from 20 to 80.
     assert!(red(100, 50) && red(72, 50) && red(127, 50) && red(100, 22) && red(100, 77));
     assert!(!red(68, 50) && !red(131, 50) && !red(100, 18) && !red(100, 81));
+    // The corner has the colour of the edge of the picture: no frame is seen around the logo.
     assert_eq!(memory[..4], [17, 12, 11, 255]);
     // Beyond the visible line nothing is written.
     assert_eq!(memory[800..832], [0; 32]);
@@ -108,6 +109,7 @@ fn display_is_described_by_the_kernel() {
         screen(1920, 1080, 16, 3840)
     );
     // A display that we would fill with noise, lines shorter than their pixels, then a text that is not a size.
+    // Each fault is added to the previous ones, on purpose: one is enough.
     for (name, text) in [
         ("bits_per_pixel", "8"),
         ("bits_per_pixel", "32"),
@@ -139,4 +141,70 @@ fn only_opaque_pictures_are_read() {
     // A file cut by a full disk, for example.
     fs::write(&path, "not a picture").unwrap();
     assert!(Picture::read(&path).is_err());
+}
+
+/// The whole program, with files in place of the display. The console is an ordinary file, which refuses the order of silence: the picture
+/// must be drawn all the same.
+#[test]
+fn picture_is_shown_even_when_the_console_refuses() {
+    let folder = tempfile::tempdir().unwrap();
+    // One folder holds everything: description of the display, its memory, picture and console.
+    let path = |name: &str| folder.path().join(name);
+    // The rule of the sizes is tested above: here the picture can be as small as possible.
+    write(&path("picture.png"), png::ColorType::Rgb, &[255; 6]);
+    fs::write(path("console"), "").unwrap();
+    let console = path("console");
+    let show = || {
+        boot_screen::show(
+            &path("picture.png"),
+            console.to_str().unwrap(),
+            (folder.path(), &path("memory")),
+        )
+    };
+    // The same order twice: before and after a monitor is connected.
+    // Without monitor nothing is written, and the program ends with an error for the journal.
+    assert!(show().is_err() && !path("memory").exists());
+    for (name, text) in [
+        ("virtual_size", "4,2"),
+        ("bits_per_pixel", "32"),
+        ("stride", "16"),
+    ] {
+        fs::write(path(name), text).unwrap();
+    }
+    // Eight pixels of four bytes: the picture and what is around it are both white.
+    show().unwrap();
+    // All 32 bytes, so that nothing of the former screen is left.
+    assert_eq!(fs::read(path("memory")).unwrap(), [255; 32]);
+}
+
+/// The real program, as the unit starts it: a wrong command and a missing picture are told, each with its own status.
+#[test]
+fn program_reports_its_errors() {
+    // Cargo builds the program before this test, and gives its place.
+    let run = |words: &[&str]| {
+        let answer = std::process::Command::new(env!("CARGO_BIN_EXE_boot-screen"))
+            .args(words)
+            .output()
+            .unwrap();
+        (
+            answer.status.code(),
+            String::from_utf8(answer.stderr).unwrap(),
+        )
+    };
+    // No word at all: somebody who tries it by hand needs the form of the command.
+    let (code, text) = run(&[]);
+    // 2 is the usual status of a wrong command, different from the one of a display that is missing.
+    assert!(code == Some(2) && text.starts_with("usage"));
+    // The three forms of the command. The picture is read first, so that no real display is ever touched by this test.
+    for words in [
+        &["/missing.png"][..],
+        &["/missing.png", "/dev/null"],
+        &["/missing.png", "/dev/null", "/", "/dev/null"],
+    ] {
+        let (code, text) = run(words);
+        assert!(
+            code == Some(1) && text.starts_with("boot-screen: "),
+            "{text}"
+        );
+    }
 }

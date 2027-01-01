@@ -176,3 +176,41 @@ impl Screen {
         memory
     }
 }
+
+/// Tells the kernel that this console shows graphics: it then draws no text in it, not even the cursor.
+#[cfg(target_os = "linux")]
+fn silence(console: &str) -> io::Result<()> {
+    use std::os::fd::AsRawFd;
+    // Values of `linux/kd.h`, which libc does not have.
+    const KDSETMODE: libc::c_ulong = 0x4B3A;
+    const KD_GRAPHICS: libc::c_ulong = 1;
+    let file = fs::OpenOptions::new().write(true).open(console)?;
+    // SAFETY: the file is open during the call, and this order takes a number, not a pointer.
+    let answer = unsafe { libc::ioctl(file.as_raw_fd(), KDSETMODE as _, KD_GRAPHICS) };
+    if answer == 0 {
+        Ok(())
+    } else {
+        Err(io::Error::last_os_error())
+    }
+}
+
+/// The other systems only build and test the drawing.
+#[cfg(not(target_os = "linux"))]
+fn silence(_: &str) -> io::Result<()> {
+    Err(io::ErrorKind::Unsupported.into())
+}
+
+/// Everything in order: reads the picture, silences the console, then writes the picture on the display.
+///
+/// `display`: folder where the kernel describes the display, then its memory. They are given so that a test can use files.
+/// Any error ends here: a screen without picture is not a reason to disturb the instrument.
+pub fn show(picture: &Path, console: &str, display: (&Path, &Path)) -> io::Result<()> {
+    let picture = Picture::read(picture)?;
+    // The kernel removes and makes this folder again when its driver changes, during the first seconds.
+    let screen = Screen::ask(display.0)?;
+    // Before the drawing: the change of mode may clear the screen. A picture with some text over it is better than nothing.
+    if let Err(error) = silence(console) {
+        eprintln!("boot-screen: {console}: {error}");
+    }
+    fs::write(display.1, screen.compose(&picture))
+}
