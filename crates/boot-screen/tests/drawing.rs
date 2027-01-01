@@ -1,4 +1,7 @@
 //! The drawing in memory, as a display would receive it. No display is needed.
+//!
+//! The fault to fear is a picture that is slanted, in wrong colours or cut: each display arranges its memory in its own way, and ours are
+//! not all here to try. The positions below were worked out by hand, not copied from an answer of the program.
 
 use std::fs;
 use std::path::Path;
@@ -53,6 +56,7 @@ fn picture_is_centred_and_not_deformed() {
     let memory = screen.compose(&framed(400, 400));
     // Blue, green, red, then the opacity: the order of the memory, not the one of the file.
     let red = |x: usize, y: usize| memory[y * 832 + x * 4..][..4] == [23, 21, 205, 255];
+    // A longer answer would be refused by the kernel, a shorter one would leave the end of the screen as it was.
     assert_eq!(memory.len(), 83_200);
     // The height decides: 60 pixels, hence 60 in width too, from 70 to 130 and from 20 to 80.
     assert!(red(100, 50) && red(72, 50) && red(127, 50) && red(100, 22) && red(100, 77));
@@ -68,6 +72,7 @@ fn small_picture_grows_and_wide_one_is_limited_by_the_width() {
     // The VGA of the old computers: three bytes, and no room at the end of the lines.
     let screen = screen(100, 100, 24, 300);
     let memory = screen.compose(&framed(30, 3));
+    // Without the fourth byte of the previous test.
     let red = |x: usize, y: usize| memory[y * 300 + x * 3..][..3] == [23, 21, 205];
     // 60 wide, 6 high: lines 47 to 52, of which the two in the middle are red.
     assert!(red(50, 49) && red(50, 50) && !red(50, 47) && !red(50, 52) && !red(50, 46));
@@ -92,6 +97,7 @@ fn sixteen_bits_keep_the_order_of_the_colours() {
 fn display_is_described_by_the_kernel() {
     let folder = tempfile::tempdir().unwrap();
     let set = |name: &str, text: &str| fs::write(folder.path().join(name), text).unwrap();
+    // No monitor: the folder does not exist. The program must end, not wait.
     assert!(Screen::ask(folder.path()).is_err(), "no display");
     // A common monitor, seen by a Raspberry Pi.
     set("virtual_size", "1920,1080\n");
@@ -116,6 +122,7 @@ fn display_is_described_by_the_kernel() {
 #[test]
 fn only_opaque_pictures_are_read() {
     let folder = tempfile::tempdir().unwrap();
+    // First the kind that the products must provide.
     let path = folder.path().join("picture.png");
     write(&path, png::ColorType::Rgb, &[1, 2, 3, 4, 5, 6]);
     assert_eq!(
